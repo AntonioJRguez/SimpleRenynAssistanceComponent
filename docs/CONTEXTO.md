@@ -218,7 +218,7 @@ Términos técnicos (FAT32, clase 10, APN, etc.) usan `class="ftw-glosario"` par
 
 ## Pendiente de completar
 
-No hay pendientes conocidos en este momento.
+Hay que ver por qué cuando lo subo al wordpress me genera una altura aparentemente vacía abajo del asistente que hace que el contenedor sea mucho mas largo.
 
 ---
 

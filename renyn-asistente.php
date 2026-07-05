@@ -47,17 +47,11 @@ function renyn_asistente_shortcode() {
 
   *, *::before, *::after { box-sizing: border-box; }
 
-  /* ── Envoltorio de referencia para el responsive ───────────────
-     Define el "contenedor" de las container queries: los breakpoints
-     de más abajo reaccionan al ancho de ESTE elemento (= ancho real
-     del widget), no al de la ventana. Así el widget se adapta bien
-     aunque cambies --width o lo incrustes en una columna estrecha. */
+  /* ── Envoltorio centrador ───────────────────────────────────── */
   .ftw-container {
     width: var(--width);
     max-width: 100%;
     margin: 0 auto;
-    container-type: inline-size;
-    container-name: ftw;
   }
 
   /* ── Contenedor principal ──────────────────────────────────── */
@@ -726,16 +720,18 @@ function renyn_asistente_shortcode() {
   #ftw-btn-tema:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   #ftw-btn-tema .ftw-icon { margin: 0; width: 15px; height: 15px; }
 
-  /* Variantes cortas de texto: solo visibles en móvil (ver container queries) */
+  /* Variantes cortas de texto: solo visibles en móvil (ver responsive) */
   .ftw-titulo-corto { display: none; }
   .ftw-label-corto  { display: none; }
 
-  /* ── Responsive (container queries) ──────────────────────────────
-     Reaccionan al ancho del propio widget (.ftw-container), no al de
-     la ventana. Ver el envoltorio .ftw-container definido arriba. */
+  /* ── Responsive ─────────────────────────────────────────────────
+     Media queries (ancho de ventana), no container queries: estas
+     últimas (container-type) entraban en conflicto con el sistema
+     interno de contenedores de Elementor y generaban un hueco vacío
+     de altura variable debajo del widget al incrustarlo en WordPress. */
 
   /* Tablet / móvil normal: reducir espaciados */
-  @container ftw (max-width: 540px) {
+  @media (max-width: 540px) {
     #ftw-header     { padding: 13px 16px; }
     #ftw-breadcrumb { padding: 7px 16px; font-size: .65rem; }
     #ftw-body       { padding: 22px 16px 18px; }
@@ -746,7 +742,7 @@ function renyn_asistente_shortcode() {
   }
 
   /* Móvil estrecho: compactar y colapsar etiquetas */
-  @container ftw (max-width: 420px) {
+  @media (max-width: 420px) {
     #ftw-widget     { --radius: 16px; --radius-md: 11px; }
     #ftw-header     { padding: 11px 14px; gap: 8px; }
     #ftw-header-titulo {
@@ -780,7 +776,7 @@ function renyn_asistente_shortcode() {
   }
 
   /* Widget de barra lateral / columna muy estrecha */
-  @container ftw (max-width: 340px) {
+  @media (max-width: 340px) {
     #ftw-widget     { --radius: 12px; --radius-md: 9px; }
     #ftw-header-titulo { font-size: .76rem; }
     #ftw-body       { padding: 14px 12px 12px; }
@@ -2485,9 +2481,10 @@ function aplicarTema(oscuro) {
   try { localStorage.setItem("ftw-tema", oscuro ? "oscuro" : "claro"); } catch(e) {}
 }
 
-const temaGuardado    = (() => { try { return localStorage.getItem("ftw-tema"); } catch(e) { return null; } })();
-const prefiereOscuro  = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
-aplicarTema(temaGuardado ? temaGuardado === "oscuro" : prefiereOscuro);
+/* Modo oscuro por defecto (independientemente de la preferencia del
+   sistema), salvo que el usuario haya elegido claro explícitamente. */
+const temaGuardado = (() => { try { return localStorage.getItem("ftw-tema"); } catch(e) { return null; } })();
+aplicarTema(temaGuardado !== "claro");
 
 btnTema.addEventListener("click", () => aplicarTema(elWidget.classList.contains("ftw-light")));
 
