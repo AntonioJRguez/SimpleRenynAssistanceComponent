@@ -1,7 +1,6 @@
 # Ignorar una carpeta entera (y todo su contenido)
 salidas-maker/
 .claude/
-.editorconfig
 
 # Dependencias de Node.js (si instalaste paquetes como ESLint, Prettier, Biome, etc.)
 node_modules/
@@ -22,9 +21,6 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
-.vscode/
-
-.claude/
 .mcp/
 .claude-dev/
 

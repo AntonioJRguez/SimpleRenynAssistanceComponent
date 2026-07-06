@@ -20,6 +20,8 @@ El proyecto mantiene **dos archivos que deben ser siempre equivalentes** (mismo 
 
 **`renyn-asistente.php` no cambia de propósito**: sigue siendo el que se copia tal cual en WPCode/Elementor. `index.html` es solo para desarrollo y previsualización local.
 
+**Verificación automática**: `npm run check` ejecuta `tools/check-espejos.mjs` (Node, sin dependencias), que comprueba que CSS, markup y JS son idénticos en ambos espejos (ignorando los envoltorios) y que el `ARBOL` es íntegro (sin referencias a nodos inexistentes ni nodos huérfanos). **Ejecútalo siempre tras editar cualquiera de los dos archivos.**
+
 ---
 
 ## Stack técnico
@@ -27,12 +29,13 @@ El proyecto mantiene **dos archivos que deben ser siempre equivalentes** (mismo 
 - Sin llamadas a APIs externas, sin librerías de CDN, sin fuentes externas (se usa una pila de fuentes de sistema: `Poppins, Century Gothic, Futura, Verdana, sans-serif`).
 - Los iconos son **SVG inline** (no `<img>` con URLs externas).
 - Pensado para pegarse directamente en un snippet de tipo "HTML" en WPCode (las etiquetas `<!DOCTYPE html><html><head>` y `</body></html>` se pueden quitar si WPCode da problemas con ellas).
+- **Seguridad**: el motor inyecta el contenido con `innerHTML`; es seguro porque TODO el contenido de `ARBOL`/`CONFIG` lo escribe el desarrollador. **Nunca interpoles entrada del usuario** (parámetros de URL, formularios, etc.) en `ARBOL`, `CONFIG` ni en los templates del motor.
 
 ## Estética
 Diseño dark mode: fondo `#0e0e0e`, bordes redondeados grandes (25px en el contenedor, 50px en botones tipo píldora), botones blancos con texto en negrita (`font-weight:700`), acentos en **rojo** (`#c0392b` / hover `#e74c3c`) para los hovers de botones, y naranja (`#ff6a3d`) reservado específicamente para las cajas de "rama pendiente de creación". Ancho configurable vía variable CSS `--width` (actualmente 680px, con `max-width:100%`).
 
-### Responsive por container queries
-El widget se adapta a **su propio ancho**, no al de la ventana. El markup envuelve `#ftw-widget` en un `.ftw-container` con `container-type: inline-size` (`container-name: ftw`), y los breakpoints son `@container ftw (max-width: 540px / 420px / 340px)`. Esto hace que el modo compacto (menos padding, ocultar etiquetas de botones, breadcrumb, etc.) se active correctamente aunque el widget se incruste en una columna estrecha de Elementor o se cambie `--width`, sin depender del ancho del viewport. Las overrides de variables (`--radius`, `--radius-md`) dentro de las container queries se aplican sobre `#ftw-widget` (no sobre `:root`, que queda fuera del contenedor).
+### Responsive por media queries (NO container queries)
+Los breakpoints son media queries clásicas por ancho de ventana: `@media (max-width: 540px / 420px / 340px)`. Originalmente se usaron container queries (`container-type: inline-size` en `.ftw-container`), pero **entraban en conflicto con el sistema interno de contenedores de Elementor** y generaban un hueco vacío de altura variable debajo del widget al incrustarlo en WordPress, así que se sustituyeron (ver el comentario en el propio CSS, sección «Responsive»). El modo compacto (menos padding, ocultar etiquetas de botones, breadcrumb, etc.) depende por tanto del viewport, no del ancho de la columna donde se incruste.
 
 ### Mejoras de estilo aplicadas
 - **Animación fade-in + slide-up (200ms)** al navegar entre nodos (CSS puro, reflow forzado para que se repita en cada transición).
@@ -84,7 +87,7 @@ El motor los referencia automáticamente en todos los puntos donde aparecen (blo
 
 ## Arquitectura de datos — el objeto ARBOL
 
-Cada clave es el ID único de un nodo. Hay 4 tipos:
+Cada clave es el ID único de un nodo. Hay 5 tipos:
 
 ### 1. `tipo: "pregunta"`
 El cliente elige entre botones. El campo `destino` de cada opción puede ser:
@@ -171,7 +174,8 @@ Panel interactivo de códigos de error. Muestra una cuadrícula de píldoras cli
 El motor mantiene dos variables de estado:
 
 - **`historial`**: array de IDs de nodos visitados (pila). `push` al avanzar, `pop` al volver atrás.
-- **`contexto`**: objeto `{ [nodoId]: { texto, destino } }` que registra la opción elegida en cada nodo `pregunta`. Se limpia al reiniciar y se actualiza al volver atrás. Se puede leer desde destinos condicionales (`destino: ctx => ...`).
+- **`contexto`**: objeto `{ [nodoId]: { texto, destino } }` que registra la opción elegida al salir de cada nodo (preguntas y pasos). Se limpia al reiniciar; al volver atrás se borra la entrada del nodo al que se vuelve. Se puede leer desde destinos condicionales (`destino: ctx => ...`).
+- Los saltos a soporte (botón de cabecera, nodo pendiente, panel de errores) usan `irASoporte()`, que **no registra nada en `contexto`** (no son respuestas a preguntas y contaminarían los destinos condicionales) y no re-apila `soporte_directo` si ya es el nodo actual.
 
 ---
 
@@ -184,7 +188,8 @@ const RENDERIZADORES = {
   pregunta:  renderizarPregunta,
   paso:      renderizarPaso,
   pendiente: renderizarPendiente,
-  final:     renderizarFinal
+  final:     renderizarFinal,
+  errores:   renderizarErrores
 };
 ```
 
@@ -196,9 +201,9 @@ const RENDERIZADORES = {
 ---
 
 ## Funcionalidades de navegación
-- Botón "Volver atrás": deshace el último paso del historial y limpia su entrada del contexto.
+- Botón "Volver atrás": deshace el último paso del historial y limpia la entrada de contexto del nodo al que se vuelve.
 - Botón "Reiniciar": vuelve al nodo `inicio` y resetea historial y contexto.
-- Botón de soporte fijo en la cabecera (WhatsApp), siempre visible. URL tomada de `CONFIG.whatsapp`.
+- Botón de soporte fijo en la cabecera, siempre visible: navega al nodo `soporte_directo` vía `irASoporte()` (el enlace de WhatsApp con `CONFIG.whatsapp` está en el bloque de contacto de ese nodo).
 - Migas de pan dinámicas (solo nodos con `breadcrumbLabel`). Overflow oculto con elipsis en flujos largos.
 
 ## Glosario
@@ -208,17 +213,17 @@ Términos técnicos (FAT32, clase 10, APN, etc.) usan `class="ftw-glosario"` par
 
 ## Flujo actual del árbol
 
-- **Pantalla inicial**: 4 casos de uso (Instalar / Configurar conexión / Envío de fotos / Tengo un problema).
-- Cada caso pregunta el **modelo**: Cherokee, Apache, Creek.
-- **Cherokee**: completamente desarrollada en los 4 flujos (instalación, conexión, envío, problemas con panel de códigos de error 100–600).
-- **Apache**: completamente desarrollada en los 3 flujos (instalación, conexión, envío). La rama "Problemas" va directamente a `soporte_directo`.
-- **Creek**: completamente desarrollada en los 3 flujos. Conexión y envío llevan a un final informativo (sin SIM ni app). Instalación tiene 3 pasos + final. La rama "Problemas" va directamente a `soporte_directo`.
+- **Pantalla inicial**: 3 casos de uso (Instalar / Configurar conexión–No me llegan las fotos / Tengo un problema) más un acceso directo a los códigos de error más comunes.
+- Cada caso pregunta el **modelo**: Cherokee, Apache, Creek. El antiguo caso "Envío de fotos" quedó fusionado dentro de "Configurar conexión": los nodos `*_situacion` distinguen entre falta de cobertura y fotos que no llegan a la app.
+- **Cherokee**: instalación completa, conexión/envío, rama de problemas y panel de códigos de error 100–600.
+- **Apache**: instalación completa, conexión/envío con diagnóstico de SIM (icono rojo, interrogación, APN, multioperadora) y rama de problemas propia (`problema_apache_tipo`). Los códigos de error van a `soporte_directo`.
+- **Creek**: instalación (3 pasos + final); conexión lleva a un final informativo (sin SIM ni app); rama de problemas propia (`problema_creek_tipo`, incluye "no encuentro las fotos en la SD"). Los códigos de error van a `soporte_directo`.
 
 ---
 
 ## Pendiente de completar
 
-Hay que ver por qué cuando lo subo al wordpress me genera una altura aparentemente vacía abajo del asistente que hace que el contenedor sea mucho mas largo.
+- **Hueco de altura vacía bajo el widget en WordPress**: como intento de solución se sustituyeron las container queries por media queries (el conflicto con el sistema de contenedores de Elementor era la causa más probable). Pendiente de confirmar en producción que el hueco ha desaparecido.
 
 ---
 

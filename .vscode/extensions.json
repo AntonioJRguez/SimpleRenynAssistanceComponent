@@ -1,0 +1,12 @@
+{
+	"recommendations": [
+		"biomejs.biome",
+		"editorconfig.editorconfig",
+		"eamodio.gitlens",
+		"ritwickdey.liveserver",
+		"naumovs.color-highlight",
+		"formulahendry.auto-rename-tag",
+		"bmewburn.vscode-intelephense-client",
+		"anthropic.claude-code"
+	]
+}

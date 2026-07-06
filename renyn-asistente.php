@@ -1,6 +1,11 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
 
+/* Guard anti-redeclaración: si el snippet acaba pegado dos veces
+   (p. ej. WPCode y functions.php), sin esto PHP lanza un error fatal
+   "cannot redeclare" que tumba el sitio entero. */
+if ( ! function_exists( 'renyn_asistente_shortcode' ) ) {
+
 function renyn_asistente_shortcode() {
 	static $rendered = false;
 	if ( $rendered ) return '';
@@ -158,14 +163,14 @@ function renyn_asistente_shortcode() {
     flex-shrink: 0;
   }
 
-  /* ── Pregunta ─────────────────────────────────────────────── */
+  /* ── Pregunta (h2 semántico: se neutralizan los márgenes UA) ── */
   #ftw-pregunta {
     font-size: 1.06rem;
     font-weight: 700;
     line-height: 1.5;
     text-align: center;
     color: var(--text);
-    margin-bottom: 22px;
+    margin: 0 0 22px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -784,6 +789,17 @@ function renyn_asistente_shortcode() {
     .ftw-btn        { padding: 10px 12px; font-size: .84rem; }
   }
 
+  /* ── Movimiento reducido: animaciones de navegación ────────────
+     Complementa el bloque de «cobra vida». Va al final de la hoja
+     para ganar por cascada a .ftw-error-detalle-box, definida
+     después de aquel bloque. */
+  @media (prefers-reduced-motion: reduce) {
+    #ftw-body.ftw-animando,
+    .ftw-error-detalle-box {
+      animation: none;
+    }
+  }
+
 </style>
 
 <div class="ftw-container">
@@ -802,9 +818,9 @@ function renyn_asistente_shortcode() {
     </button>
   </div>
 
-  <div id="ftw-breadcrumb"></div>
+  <nav id="ftw-breadcrumb" aria-label="Progreso"></nav>
 
-  <div id="ftw-body">
+  <div id="ftw-body" aria-live="polite">
     <!-- contenido inyectado dinámicamente -->
   </div>
 
@@ -1255,13 +1271,6 @@ const ARBOL = {
     tipo: "final",
     breadcrumbLabel: "Envío activo",
     resultadoTexto: "Perfecto, tu cámara Cherokee ya está enviando fotos correctamente a la plataforma Renyn. Recuerda deslizar el interruptor a ON para que empiece a disparar por detección de movimiento.",
-    imagen: "", manualUrl: "", manualTexto: ""
-  },
-
-  envio_creek_sin_app: {
-    tipo: "final",
-    breadcrumbLabel: "Sin app",
-    resultadoTexto: "La cámara Creek no tiene SIM, por lo que no es compatible con el envío de fotos a través de la app Renyn Systems. Las fotos y vídeos solo se guardan en la tarjeta SD y se recuperan manualmente.",
     imagen: "", manualUrl: "", manualTexto: ""
   },
 
@@ -2201,7 +2210,7 @@ const ICONOS = {
 
 function icon(nombre, extraClass){
   const cls = extraClass ? ` ${extraClass}` : "";
-  return `<svg class="ftw-icon${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONOS[nombre] || ""}</svg>`;
+  return `<svg class="ftw-icon${cls}" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONOS[nombre] || ""}</svg>`;
 }
 
 /* ----------------------------------------------------------------
@@ -2225,8 +2234,10 @@ function irANodo(idDestino, textoOpcion){
 
 function volverAtras(){
   if(historial.length > 1){
-    delete contexto[nodoActualId()];
     historial.pop();
+    // Se borra DESPUÉS del pop: la respuesta que hay que olvidar es la
+    // del nodo al que se vuelve (la opción que llevó al nodo deshecho).
+    delete contexto[nodoActualId()];
     renderizar();
   }
 }
@@ -2238,13 +2249,24 @@ function reiniciar(){
   renderizar();
 }
 
+/* Salto a soporte (cabecera, nodo pendiente, panel de errores).
+   A diferencia de irANodo, NO registra entrada en contexto: no es la
+   respuesta a ninguna pregunta y contaminaría los destinos condicionales
+   (destino: ctx => ...). Tampoco se apila si ya estamos en soporte. */
+function irASoporte(){
+  if(nodoActualId() === "soporte_directo") return;
+  if(nodoActualId() === "inicio") ftwInteractuado = true;
+  historial.push("soporte_directo");
+  renderizar();
+}
+
 function actualizarBreadcrumb(){
   const vistas = new Set();
   const etiquetas = historial
     .map(id => ARBOL[id]?.breadcrumbLabel)
     .filter(Boolean)
     .map(label => {
-      if(vistas.has(label)){ return label + " (2ª vez)"; }
+      if(vistas.has(label)){ return `${label} (2ª vez)`; }
       vistas.add(label);
       return label;
     });
@@ -2282,7 +2304,7 @@ function htmlContacto(oculto){
    Para añadir un tipo nuevo: define renderizarXxx y regístralo aquí.
    ---------------------------------------------------------------- */
 function renderizarPregunta(nodo){
-  let html = `<div id="ftw-pregunta">${icon("ayuda")}${nodo.pregunta}</div>`;
+  let html = `<h2 id="ftw-pregunta">${icon("ayuda")}${nodo.pregunta}</h2>`;
   if(nodo.descripcion) html += `<div class="ftw-pregunta-desc">${nodo.descripcion}</div>`;
   html += `<div id="ftw-opciones">`;
   nodo.opciones.forEach((op, i) => {
@@ -2339,7 +2361,7 @@ function renderizarPendiente(){
   elBody.innerHTML = `
     <div id="ftw-pendiente-box">${icon("construccion", "ftw-icon-naranja")}Rama pendiente de creación.</div>
     <div id="ftw-opciones"><button class="ftw-btn ftw-btn-ninguna" id="ftw-pendiente-soporte">${icon("soporte")}Contactar con soporte mientras tanto</button></div>`;
-  document.getElementById("ftw-pendiente-soporte").addEventListener("click", () => irANodo("soporte_directo", "Soporte"));
+  document.getElementById("ftw-pendiente-soporte").addEventListener("click", irASoporte);
 }
 
 function renderizarFinal(nodo){
@@ -2391,11 +2413,11 @@ function renderizarFinal(nodo){
 }
 
 function renderizarErrores(nodo){
-  let html = `<div id="ftw-pregunta">${icon("ayuda")}Selecciona el código de error que ves en pantalla</div>`;
+  let html = `<h2 id="ftw-pregunta">${icon("ayuda")}Selecciona el código de error que ves en pantalla</h2>`;
   html += `<p class="ftw-errores-intro">Pulsa en el número del error para ver qué significa y cómo solucionarlo.</p>`;
   html += `<div class="ftw-errores-grid">`;
   nodo.errores.forEach((e, i) => {
-    html += `<button class="ftw-error-pill" data-err="${i}">ERROR ${e.codigo}</button>`;
+    html += `<button class="ftw-error-pill" data-err="${i}" aria-expanded="false" aria-controls="ftw-error-detalle-box">ERROR ${e.codigo}</button>`;
   });
   html += `</div>`;
   html += `<div id="ftw-error-detalle-box" class="ftw-error-detalle-box" hidden></div>`;
@@ -2412,11 +2434,13 @@ function renderizarErrores(nodo){
       if(activeIndex === idx){
         detalleBox.hidden = true;
         btn.classList.remove("ftw-activo");
+        btn.setAttribute("aria-expanded", "false");
         activeIndex = null;
         return;
       }
-      elBody.querySelectorAll(".ftw-error-pill").forEach(b => { b.classList.remove("ftw-activo"); });
+      elBody.querySelectorAll(".ftw-error-pill").forEach(b => { b.classList.remove("ftw-activo"); b.setAttribute("aria-expanded", "false"); });
       btn.classList.add("ftw-activo");
+      btn.setAttribute("aria-expanded", "true");
       activeIndex = idx;
       const e = nodo.errores[idx];
       detalleBox.innerHTML = `
@@ -2428,7 +2452,7 @@ function renderizarErrores(nodo){
     });
   });
 
-  document.getElementById("ftw-err-soporte").addEventListener("click", () => irANodo("soporte_directo", "Soporte"));
+  document.getElementById("ftw-err-soporte").addEventListener("click", irASoporte);
 }
 
 const RENDERIZADORES = {
@@ -2526,7 +2550,7 @@ if(window.IntersectionObserver){
 }
 
 /* Inicialización */
-document.getElementById("ftw-soporte-fijo").addEventListener("click", () => irANodo("soporte_directo", "Soporte"));
+document.getElementById("ftw-soporte-fijo").addEventListener("click", irASoporte);
 btnAtras.addEventListener("click", volverAtras);
 btnReiniciar.addEventListener("click", reiniciar);
 renderizar();
@@ -2537,3 +2561,5 @@ renderizar();
 HTML;
 }
 add_shortcode( 'renyn_asistente', 'renyn_asistente_shortcode' );
+
+}

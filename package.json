@@ -1,6 +1,7 @@
 {
 	"scripts": {
-		"lint": "biome lint ."
+		"lint": "biome lint .",
+		"check": "node tools/check-espejos.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.1",
