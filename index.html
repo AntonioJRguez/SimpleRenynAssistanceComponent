@@ -10,36 +10,36 @@
      SISTEMA DE DISEÑO — variables globales
      ============================================================ */
   :root {
-    --bg:             #09090b;
-    --surface:        #1c1c28;
-    --surface-2:      #222230;
-    --surface-3:      #28283c;
-    --border:         #353552;
-    --border-subtle:  #252538;
-    --text:           #f0f0f6;
-    --text-2:         #8888a8;
-    --text-3:         #4e4e66;
-    --red:            #dc2626;
-    --red-h:          #ef4444;
-    --red-bg:         rgba(220,38,38,.1);
-    --red-border:     rgba(220,38,38,.3);
+    --bg:             #0b0a0a;
+    --surface:        #151011;
+    --surface-2:      #1e1416;
+    --surface-3:      #281a1d;
+    --border:         #4a161c;
+    --border-subtle:  #2e1216;
+    --text:           #f5f1f1;
+    --text-2:         #b5a8a9;
+    --text-3:         #8a7a7c;
+    --red:            #c2262e;
+    --red-h:          #e13440;
+    --red-bg:         rgba(194,38,46,.12);
+    --red-border:     rgba(194,38,46,.45);
     --orange:         #ea580c;
     --orange-bg:      rgba(234,88,12,.1);
     --orange-border:  rgba(234,88,12,.35);
     --green-bg:       rgba(34,197,94,.1);
     --green-border:   rgba(34,197,94,.3);
     --green-text:     #4ade80;
-    --radius:         18px;
+    --radius:         14px;
     --radius-md:      12px;
-    --radius-sm:      9px;
-    --radius-xs:      6px;
+    --radius-sm:      10px;
+    --radius-xs:      8px;
     --pill:           100px;
     --width:          680px;
     --ease:           cubic-bezier(.4,0,.2,1);
     --ease-spring:    cubic-bezier(.34,1.56,.64,1);
     /* Sombras tokenizadas para que la animación funcione en ambos temas */
-    --sombra-widget:  0 0 0 1px var(--border), 0 8px 30px rgba(0,0,0,.5), 0 0 60px rgba(220,38,38,.1);
-    --sombra-glow:    0 0 0 1px var(--red-border), 0 8px 30px rgba(0,0,0,.5), 0 0 90px rgba(220,38,38,.4);
+    --sombra-widget:  0 10px 35px rgba(0,0,0,.35), 0 0 60px rgba(194,38,46,.08);
+    --sombra-glow:    0 10px 35px rgba(0,0,0,.4), 0 0 80px rgba(194,38,46,.35);
     --scan-grad:      linear-gradient(90deg, transparent, var(--red-h) 20%, #fff 50%, var(--red-h) 80%, transparent);
   }
 
@@ -71,7 +71,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px 20px;
+    padding: 16px 24px;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
@@ -79,10 +79,10 @@
   #ftw-header-titulo {
     display: flex;
     align-items: center;
-    gap: 9px;
-    font-size: .9rem;
+    gap: 10px;
+    font-size: .95rem;
     font-weight: 600;
-    color: var(--text-2);
+    color: var(--text);
     min-width: 0;
     flex: 1;
   }
@@ -92,14 +92,14 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
-    font-size: .75rem;
+    font-size: .78rem;
     font-weight: 600;
-    color: var(--text-2);
-    padding: 6px 13px;
+    color: var(--text);
+    padding: 8px 15px;
     border-radius: var(--pill);
     text-decoration: none;
     border: 1px solid var(--border);
-    background: var(--surface-2);
+    background: transparent;
     cursor: pointer;
     font-family: inherit;
     transition: color 160ms var(--ease), border-color 160ms var(--ease), background 160ms var(--ease);
@@ -107,8 +107,8 @@
   }
   #ftw-soporte-fijo:hover {
     color: var(--text);
-    border-color: var(--text-3);
-    background: var(--surface-3);
+    border-color: var(--red);
+    background: var(--red-bg);
   }
 
   /* ── Migas de pan ─────────────────────────────────────────── */
@@ -118,7 +118,7 @@
     gap: 2px;
     flex-wrap: nowrap;
     overflow: hidden;
-    padding: 8px 20px;
+    padding: 9px 24px;
     font-size: .7rem;
     font-weight: 500;
     color: var(--text-3);
@@ -142,7 +142,7 @@
 
   /* ── Cuerpo ───────────────────────────────────────────────── */
   #ftw-body {
-    padding: 24px 20px 20px;
+    padding: 30px 24px 26px;
   }
 
   /* ── Iconos SVG inline (Lucide) ───────────────────────────── */
@@ -158,12 +158,12 @@
 
   /* ── Pregunta (h2 semántico: se neutralizan los márgenes UA) ── */
   #ftw-pregunta {
-    font-size: 1.06rem;
+    font-size: 1.1rem;
     font-weight: 700;
     line-height: 1.5;
     text-align: center;
     color: var(--text);
-    margin: 0 0 22px;
+    margin: 0 0 26px;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -173,20 +173,20 @@
   #ftw-opciones {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
   }
 
   /* ── Botón base ───────────────────────────────────────────── */
   .ftw-btn {
     width: 100%;
-    padding: 13px 18px;
+    padding: 15px 19px;
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     cursor: pointer;
     font-family: inherit;
-    font-size: .93rem;
+    font-size: .94rem;
     font-weight: 600;
     letter-spacing: .1px;
     display: flex;
@@ -202,12 +202,13 @@
       box-shadow 160ms var(--ease);
   }
   .ftw-btn:hover {
-    background: var(--red-bg);
-    border-color: var(--red-border);
+    background: var(--surface-3);
+    border-color: var(--red);
     color: #fff;
-    transform: translateX(2px);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,.35);
   }
-  .ftw-btn:active { transform: translateX(1px) scale(.99); }
+  .ftw-btn:active { transform: translateY(-1px) scale(.995); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
   .ftw-btn:disabled {
     opacity: .35;
     cursor: default;
@@ -231,19 +232,19 @@
   .ftw-btn--has-desc { align-items: flex-start; }
   .ftw-btn-inner { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .ftw-btn-desc {
-    font-size: .81rem;
+    font-size: .83rem;
     font-weight: 400;
     color: var(--text-3);
-    line-height: 1.45;
-    margin-top: 5px;
-    padding-top: 5px;
-    border-top: 1px solid rgba(255,255,255,.06);
+    line-height: 1.5;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(194,38,46,.25);
     transition: color 160ms var(--ease), border-color 160ms var(--ease);
   }
   .ftw-btn--has-desc .ftw-btn-chevron { margin-top: 2px; }
   .ftw-btn--has-desc:hover .ftw-btn-desc {
-    color: rgba(255,255,255,.6);
-    border-color: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.72);
+    border-color: rgba(194,38,46,.4);
   }
 
   /* Botón "ninguna de las anteriores" */
@@ -255,9 +256,10 @@
   }
   .ftw-btn-ninguna:hover {
     background: rgba(255,255,255,.03);
-    border-color: var(--text-3);
+    border-color: var(--red-border);
     color: var(--text);
     transform: none;
+    box-shadow: none;
   }
 
   /* Separador visual antes del botón de errores en el inicio */
@@ -278,12 +280,13 @@
     border-color: var(--red-border);
     color: var(--text);
     transform: none;
+    box-shadow: none;
   }
   .ftw-btn-errores .ftw-icon { color: var(--red-h); flex-shrink: 0; }
   #ftw-pregunta .ftw-icon {
     flex-shrink: 0;
     margin-top: 3px;
-    color: var(--text-3);
+    color: var(--red-h);
     margin-right: 0;
   }
 
@@ -295,14 +298,14 @@
     font-size: .97rem;
     justify-content: center;
     gap: 8px;
-    box-shadow: 0 2px 14px rgba(220,38,38,.22);
+    box-shadow: 0 2px 14px rgba(194,38,46,.28);
   }
   .ftw-btn-siguiente:hover {
     background: var(--red-h);
     border-color: var(--red-h);
     color: #fff;
     transform: translateY(-1px);
-    box-shadow: 0 4px 22px rgba(220,38,38,.36);
+    box-shadow: 0 4px 22px rgba(194,38,46,.4);
   }
   .ftw-btn-siguiente:active { transform: translateY(0); box-shadow: none; }
   .ftw-btn-siguiente .ftw-btn-chevron { display: none; }
@@ -355,11 +358,11 @@
     border: 1px solid var(--border-subtle);
     border-left: 3px solid var(--border);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 16px 20px;
-    margin-bottom: 18px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
     color: var(--text);
     font-size: .92rem;
-    line-height: 1.68;
+    line-height: 1.7;
   }
   .ftw-paso-bloque ul, .ftw-pregunta-desc ul,
   .ftw-paso-bloque ol, .ftw-pregunta-desc ol { margin: 8px 0 0; padding-left: 20px; }
@@ -416,8 +419,8 @@
 
   /* ── Pregunta de satisfacción ─────────────────────────────── */
   #ftw-satisfaccion {
-    margin-top: 22px;
-    padding-top: 20px;
+    margin-top: 26px;
+    padding-top: 22px;
     border-top: 1px solid var(--border-subtle);
   }
   #ftw-satisfaccion p {
@@ -435,8 +438,8 @@
 
   /* ── Bloque de contacto ───────────────────────────────────── */
   #ftw-contacto {
-    margin-top: 16px;
-    padding: 18px;
+    margin-top: 18px;
+    padding: 20px 22px;
     background: var(--bg);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
@@ -513,9 +516,9 @@
     to   { opacity: 1; filter: blur(0);   transform: none; }
   }
   @keyframes ftw-vivo-halo {
-    0%   { box-shadow: 0 0 0 0 rgba(220,38,38,.45); }
-    70%  { box-shadow: 0 0 0 10px rgba(220,38,38,0); }
-    100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+    0%   { box-shadow: 0 0 0 0 rgba(194,38,46,.45); }
+    70%  { box-shadow: 0 0 0 10px rgba(194,38,46,0); }
+    100% { box-shadow: 0 0 0 0 rgba(194,38,46,0); }
   }
 
   #ftw-widget.ftw-vivo {
@@ -559,7 +562,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 20px;
+    padding: 12px 24px;
     border-top: 1px solid var(--border-subtle);
     background: var(--bg);
   }
@@ -567,21 +570,21 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: var(--surface-2);
+    background: transparent;
     border: 1px solid var(--border);
     color: var(--text-2);
     font-size: .8rem;
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    padding: 8px 14px;
+    padding: 8px 15px;
     border-radius: var(--radius-xs);
     transition: color 160ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
   }
   #ftw-footer button:hover:not(:disabled) {
     color: var(--text);
-    background: var(--surface-3);
-    border-color: var(--text-3);
+    background: var(--surface-2);
+    border-color: var(--red-border);
   }
   #ftw-footer button:disabled {
     opacity: .25;
@@ -599,7 +602,7 @@
     color: #fff;
     background: var(--red);
     border-color: var(--red);
-    box-shadow: 0 2px 10px rgba(220,38,38,.3);
+    box-shadow: 0 2px 10px rgba(194,38,46,.3);
   }
 
   /* ── Códigos de error ─────────────────────────────────── */
@@ -663,35 +666,35 @@
 
   /* ── Modo claro ──────────────────────────────────────────────── */
   #ftw-widget.ftw-light {
-    --bg:            #f5f5fa;
+    --bg:            #f7f3f3;
     --surface:       #ffffff;
-    --surface-2:     #ededf5;
-    --surface-3:     #e2e2ef;
-    --border:        #c8c8de;
-    --border-subtle: #dcdcee;
-    --text:          #0f0f18;
-    --text-2:        #52527a;
-    --text-3:        #8888aa;
-    --red-bg:        rgba(220,38,38,.08);
-    --red-border:    rgba(220,38,38,.25);
+    --surface-2:     #f6efef;
+    --surface-3:     #efe3e4;
+    --border:        #dcc2c5;
+    --border-subtle: #eedcde;
+    --text:          #1a1113;
+    --text-2:        #6f595c;
+    --text-3:        #a38f91;
+    --red-bg:        rgba(194,38,46,.07);
+    --red-border:    rgba(194,38,46,.3);
     --green-bg:      rgba(34,197,94,.08);
     --green-border:  rgba(34,197,94,.22);
     /* Sombras/glow suavizados y barrido rojo sólido (el blanco no luce sobre claro) */
-    --sombra-widget: 0 0 0 1px var(--border-subtle), 0 3px 14px rgba(0,0,0,.07), 0 0 0 rgba(220,38,38,0);
-    --sombra-glow:   0 0 0 1px var(--red-border), 0 6px 22px rgba(0,0,0,.1), 0 0 40px rgba(220,38,38,.16);
+    --sombra-widget: 0 10px 35px rgba(0,0,0,.08), 0 0 0 rgba(194,38,46,0);
+    --sombra-glow:   0 10px 35px rgba(0,0,0,.12), 0 0 40px rgba(194,38,46,.16);
     --scan-grad:     linear-gradient(90deg, transparent, var(--red) 30%, var(--red-h) 50%, var(--red) 70%, transparent);
     box-shadow: var(--sombra-widget);
   }
   /* En claro el hover de botón va a rojo oscuro (excluye errores y ninguna que tienen su propio estilo) */
   #ftw-widget.ftw-light .ftw-btn:not(.ftw-btn-errores):not(.ftw-btn-ninguna):not(#ftw-sat-si):hover {
-    background: #b91c1c;
-    border-color: #b91c1c;
+    background: #a81d25;
+    border-color: #a81d25;
   }
   /* Botón de errores en modo claro: tono distinto, icono visible */
   #ftw-widget.ftw-light .ftw-btn-errores .ftw-icon { color: var(--red); }
   #ftw-widget.ftw-light .ftw-btn-errores:hover {
-    background: rgba(220,38,38,.1);
-    border-color: rgba(220,38,38,.45);
+    background: rgba(194,38,46,.08);
+    border-color: rgba(194,38,46,.45);
     color: var(--red);
     transform: none;
   }
@@ -706,15 +709,15 @@
     width: 32px;
     height: 32px;
     padding: 0;
-    background: var(--surface-2);
+    background: transparent;
     border: 1px solid var(--border);
     border-radius: var(--pill);
-    color: var(--text-2);
+    color: var(--text);
     cursor: pointer;
     font-family: inherit;
     transition: color 160ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease);
   }
-  #ftw-btn-tema:hover { color: var(--text); background: var(--surface-3); border-color: var(--text-3); }
+  #ftw-btn-tema:hover { color: var(--text); background: var(--red-bg); border-color: var(--red); }
   #ftw-btn-tema:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   #ftw-btn-tema .ftw-icon { margin: 0; width: 15px; height: 15px; }
 
@@ -730,18 +733,18 @@
 
   /* Tablet / móvil normal: reducir espaciados */
   @media (max-width: 540px) {
-    #ftw-header     { padding: 13px 16px; }
-    #ftw-breadcrumb { padding: 7px 16px; font-size: .65rem; }
-    #ftw-body       { padding: 22px 16px 18px; }
-    #ftw-footer     { padding: 9px 16px; }
-    #ftw-pregunta   { font-size: .98rem; }
+    #ftw-header     { padding: 14px 18px; }
+    #ftw-breadcrumb { padding: 8px 18px; font-size: .65rem; }
+    #ftw-body       { padding: 24px 18px 20px; }
+    #ftw-footer     { padding: 10px 18px; }
+    #ftw-pregunta   { font-size: 1rem; }
     .ftw-paso-bloque,
-    .ftw-pregunta-desc { padding: 13px 15px; }
+    .ftw-pregunta-desc { padding: 14px 16px; }
   }
 
   /* Móvil estrecho: compactar y colapsar etiquetas */
   @media (max-width: 420px) {
-    #ftw-widget     { --radius: 16px; --radius-md: 11px; }
+    #ftw-widget     { --radius: 13px; --radius-md: 11px; }
     #ftw-header     { padding: 11px 14px; gap: 8px; }
     #ftw-header-titulo {
       font-size: .82rem;
@@ -775,7 +778,7 @@
 
   /* Widget de barra lateral / columna muy estrecha */
   @media (max-width: 340px) {
-    #ftw-widget     { --radius: 12px; --radius-md: 9px; }
+    #ftw-widget     { --radius: 11px; --radius-md: 10px; }
     #ftw-header-titulo { font-size: .76rem; }
     #ftw-body       { padding: 14px 12px 12px; }
     #ftw-breadcrumb { display: none; }
