@@ -2470,6 +2470,7 @@ const RENDERIZADORES = {
    RENDERIZAR — punto de entrada principal tras cada navegación.
    ---------------------------------------------------------------- */
 function renderizar(){
+  ftwRenderizado = true;
   const nodo = ARBOL[nodoActualId()];
   if(!nodo){
     elBody.innerHTML = `<div id="ftw-resultado-texto">Error: nodo "${nodoActualId()}" no encontrado en ARBOL.</div>`;
@@ -2521,6 +2522,7 @@ btnTema.addEventListener("click", () => aplicarTema(elWidget.classList.contains(
 const FTW_REDUCE_MOTION = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 let ftwInteractuado = false;
 let ftwEnVista      = false;
+let ftwRenderizado  = false;   // controla el primer renderizar() (render perezoso)
 
 function ftwActivarVida(){
   if(!elWidget.classList.contains("ftw-vivo-armado")) return;
@@ -2541,22 +2543,30 @@ function ftwDetenerVida(){
   elWidget.classList.remove("ftw-vivo", "ftw-vivo-armado");
 }
 
+/* Render perezoso: el árbol no se construye hasta que el widget entra
+   en el viewport (o de inmediato si el navegador no soporta
+   IntersectionObserver). Evita el coste de montar el DOM del nodo
+   inicial mientras el widget está fuera de pantalla. */
+function ftwRenderizarInicial(){
+  if(!ftwRenderizado) renderizar();
+}
+
 if(window.IntersectionObserver){
   new IntersectionObserver(entradas => {
     entradas.forEach(e => {
       ftwEnVista = e.isIntersecting;
-      if(e.isIntersecting) ftwActivarVida();
+      if(e.isIntersecting) ftwRenderizarInicial();
     });
   }, { threshold: 0.2 }).observe(elWidget);
 } else {
   ftwEnVista = true;   // sin soporte: se considera visible para no ocultar el widget
+  ftwRenderizarInicial();
 }
 
 /* Inicialización */
 document.getElementById("ftw-soporte-fijo").addEventListener("click", irASoporte);
 btnAtras.addEventListener("click", volverAtras);
 btnReiniciar.addEventListener("click", reiniciar);
-renderizar();
 
 })();
 </script>
